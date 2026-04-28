@@ -74,16 +74,12 @@ export default function CreateRide() {
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error("Falha ao criar carona");
-      Alert.alert(
-        "Sucesso!",
-        isDriver
-          ? "Sua carona foi publicada."
-          : "Sua solicitação foi publicada.",
-        [{ text: "OK", onPress: () => router.back() }]
-      );
+      // Navigate back immediately (Alert callbacks don't fire reliably on RN Web)
+      setSubmitting(false);
+      router.back();
+      return;
     } catch (e: any) {
       Alert.alert("Erro", e.message || "Erro ao publicar.");
-    } finally {
       setSubmitting(false);
     }
   };
