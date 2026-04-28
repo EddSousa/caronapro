@@ -1,0 +1,185 @@
+{
+  "theme_and_archetype": {
+    "domain": "Ride-Sharing for Event Freelancers",
+    "theme": "Dark Mode",
+    "archetype": "Archetype 4 (Swiss & High-Contrast) + Archetype 2 (Performance Pro) Hybrid",
+    "vibe": "Clean, minimal, functional, Uber-like, high contrast, sleek."
+  },
+  "colors": {
+    "background": {
+      "main": "#09090B",
+      "surface": "#121214",
+      "surface_elevated": "#1A1A1D",
+      "modal_overlay": "rgba(0,0,0,0.6)"
+    },
+    "text": {
+      "primary": "#F8FAFC",
+      "secondary": "#94A3B8",
+      "muted": "#475569"
+    },
+    "brand": {
+      "driver_green": "#10B981",
+      "driver_green_bg": "rgba(16, 185, 129, 0.15)",
+      "passenger_blue": "#3B82F6",
+      "passenger_blue_bg": "rgba(59, 130, 246, 0.15)"
+    },
+    "ui": {
+      "border": "#27272A",
+      "divider": "#1F2937",
+      "error": "#EF4444"
+    }
+  },
+  "typography": {
+    "font_family": {
+      "primary": "System",
+      "fallback": "sans-serif"
+    },
+    "scales": {
+      "h1": { "fontSize": 32, "fontWeight": "800", "letterSpacing": -1, "lineHeight": 40 },
+      "h2": { "fontSize": 24, "fontWeight": "700", "letterSpacing": -0.5, "lineHeight": 32 },
+      "h3": { "fontSize": 20, "fontWeight": "600", "letterSpacing": -0.3, "lineHeight": 28 },
+      "body_large": { "fontSize": 18, "fontWeight": "500", "letterSpacing": 0, "lineHeight": 26 },
+      "body": { "fontSize": 16, "fontWeight": "400", "letterSpacing": 0, "lineHeight": 24 },
+      "caption": { "fontSize": 14, "fontWeight": "500", "letterSpacing": 0.2, "lineHeight": 20 },
+      "overline": { "fontSize": 12, "fontWeight": "700", "letterSpacing": 1, "textTransform": "uppercase" }
+    }
+  },
+  "spacing_and_layout": {
+    "base_unit": 8,
+    "paddings": {
+      "screen": 24,
+      "card": 20,
+      "input": 16,
+      "button": 16
+    },
+    "radii": {
+      "sm": 8,
+      "md": 16,
+      "lg": 24,
+      "full": 9999
+    },
+    "shadows": {
+      "soft_dark": {
+        "shadowColor": "#000",
+        "shadowOffset": { "width": 0, "height": 4 },
+        "shadowOpacity": 0.3,
+        "shadowRadius": 12,
+        "elevation": 5
+      }
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary_driver": {
+        "backgroundColor": "#10B981",
+        "borderRadius": 16,
+        "padding": 16,
+        "alignItems": "center",
+        "flexDirection": "row",
+        "justifyContent": "center",
+        "gap": 8
+      },
+      "primary_passenger": {
+        "backgroundColor": "#3B82F6",
+        "borderRadius": 16,
+        "padding": 16,
+        "alignItems": "center",
+        "flexDirection": "row",
+        "justifyContent": "center",
+        "gap": 8
+      },
+      "secondary_outline": {
+        "backgroundColor": "transparent",
+        "borderWidth": 1,
+        "borderColor": "#27272A",
+        "borderRadius": 16,
+        "padding": 16,
+        "alignItems": "center"
+      }
+    },
+    "cards": {
+      "event_card": {
+        "backgroundColor": "#121214",
+        "borderRadius": 24,
+        "padding": 20,
+        "borderWidth": 1,
+        "borderColor": "#27272A",
+        "marginBottom": 16
+      },
+      "ride_card_driver": {
+        "backgroundColor": "rgba(16, 185, 129, 0.05)",
+        "borderRadius": 20,
+        "padding": 16,
+        "borderWidth": 1,
+        "borderColor": "rgba(16, 185, 129, 0.3)",
+        "marginBottom": 12
+      },
+      "ride_card_passenger": {
+        "backgroundColor": "rgba(59, 130, 246, 0.05)",
+        "borderRadius": 20,
+        "padding": 16,
+        "borderWidth": 1,
+        "borderColor": "rgba(59, 130, 246, 0.3)",
+        "marginBottom": 12
+      }
+    },
+    "inputs": {
+      "text_input": {
+        "backgroundColor": "#1A1A1D",
+        "borderRadius": 16,
+        "padding": 16,
+        "color": "#F8FAFC",
+        "fontSize": 16,
+        "borderWidth": 1,
+        "borderColor": "#27272A"
+      }
+    },
+    "navigation": {
+      "bottom_tab_bar": {
+        "backgroundColor": "#09090B",
+        "borderTopWidth": 1,
+        "borderTopColor": "#1F2937",
+        "paddingTop": 8,
+        "paddingBottom": 24,
+        "height": 80
+      }
+    }
+  },
+  "media": {
+    "events": [
+      {
+        "url": "https://images.unsplash.com/photo-1768054478994-16c5bd10be08?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwzfHxtdXNpYyUyMGZlc3RpdmFsJTIwY3Jvd2QlMjBuaWdodHxlbnwwfHx8fDE3NzczNDQwOTZ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "DJ Stage Event",
+        "category": "event_thumbnail"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1760421124157-3ee024d3bf00?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwyfHxtdXNpYyUyMGZlc3RpdmFsJTIwY3Jvd2QlMjBuaWdodHxlbnwwfHx8fDE3NzczNDQwOTZ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Music Festival Night",
+        "category": "event_thumbnail"
+      }
+    ],
+    "avatars": [
+      {
+        "url": "https://images.unsplash.com/photo-1592234789031-94bf65f630ed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHw0fHxwb3J0cmFpdCUyMHNtaWxpbmclMjBwZXJzb258ZW58MHx8fHwxNzc3MzQ0MDk2fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Driver Avatar",
+        "category": "user_avatar"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1672462478040-a5920e2c23d8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwxfHxwb3J0cmFpdCUyMHNtaWxpbmclMjBwZXJzb258ZW58MHx8fHwxNzc3MzQ0MDk2fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Passenger Avatar",
+        "category": "user_avatar"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "TECH STACK: This is a React Native Expo app. DO NOT USE Tailwind CSS, html tags (div, span), or web libraries.",
+    "NAVIGATION: Use expo-router for file-based routing. Set up the layout with a dark theme navigation container.",
+    "STYLING: Use standard React Native StyleSheet for all styles, mapping them to the provided color hex codes.",
+    "ICONS: Use @expo/vector-icons (Feather or Ionicons) for all icons. Avoid emojis.",
+    "LANGUAGE: All text copy MUST be in Brazilian Portuguese (PT-BR). E.g., 'Oferecer Carona' (Offer Ride), 'Buscar Carona' (Find Ride), 'Hoje' (Today), 'Amanhã' (Tomorrow), 'Confirmar Carona' (Confirm Ride).",
+    "LAYOUT: Ensure generous paddings. Do not cram content. The design must feel breathable and premium like Uber/99. Rely heavily on flexbox (flex, flexDirection, justifyContent, alignItems).",
+    "CONTRAST: Use the defined background colors (#09090B for main bg, #121214 for cards) to create visual hierarchy instead of relying solely on borders.",
+    "TESTING: Apply the `testID` attribute to all interactive elements for robust automated testing in React Native.",
+    "SCREENS TO BUILD: Home (Search, tabs, event cards), Event (Details, Offer/Find buttons, ride list), Create Ride (Form), Chat (Messaging UI with confirm button)."
+  ]
+}
