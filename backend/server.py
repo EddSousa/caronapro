@@ -40,6 +40,8 @@ class Event(BaseModel):
     attendees: int
     image: str
     category: str = "Festival"
+    popularity: str = "medio"  # popular | medio | modesto
+    attendee_avatars: List[str] = []
 
 
 class RideCreate(BaseModel):
@@ -274,68 +276,99 @@ async def ws_chat(ws: WebSocket, ride_id: str):
 
 
 # ---------- Seed Data ----------
+SEED_VERSION = "v2"
+
+
 async def seed_db():
-    count = await db.events.count_documents({})
-    if count > 0:
+    meta = await db.meta.find_one({"_id": "seed_info"})
+    if meta and meta.get("version") == SEED_VERSION:
         return
 
+    # Reset collections to reseed with new schema
+    await db.events.delete_many({})
+    await db.rides.delete_many({})
+    await db.messages.delete_many({})
+
     today = datetime.now(timezone.utc).date()
+
+    avatar_pool = [
+        "https://images.unsplash.com/photo-1592234789031-94bf65f630ed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHw0fHxwb3J0cmFpdCUyMHNtaWxpbmclMjBwZXJzb258ZW58MHx8fHwxNzc3MzQ0MDk2fDA&ixlib=rb-4.1.0&q=85",
+        "https://images.unsplash.com/photo-1672462478040-a5920e2c23d8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwxfHxwb3J0cmFpdCUyMHNtaWxpbmclMjBwZXJzb258ZW58MHx8fHwxNzc3MzQ0MDk2fDA&ixlib=rb-4.1.0&q=85",
+        "https://images.unsplash.com/photo-1607746882042-944635dfe10e?w=200&q=80",
+        "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80",
+    ]
+
+    concert_img = "https://images.unsplash.com/photo-1768054478994-16c5bd10be08?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwzfHxtdXNpYyUyMGZlc3RpdmFsJTIwY3Jvd2QlMjBuaWdodHxlbnwwfHx8fDE3NzczNDQwOTZ8MA&ixlib=rb-4.1.0&q=85"
+    crowd_img = "https://images.unsplash.com/photo-1760421124157-3ee024d3bf00?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwyfHxtdXNpYyUyMGZlc3RpdmFsJTIwY3Jvd2QlMjBuaWdodHxlbnwwfHx8fDE3NzczNDQwOTZ8MA&ixlib=rb-4.1.0&q=85"
+    wedding_img = "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80"
+    corporate_img = "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80"
+    club_img = "https://images.unsplash.com/photo-1571266028243-d220c6a9c10d?w=800&q=80"
 
     events_data = [
         {
             "id": "evt-001",
-            "name": "Festival Universo Paralello",
-            "location": "Pratigi, BA",
-            "city": "Pratigi",
+            "name": "Show Mané Garrincha",
+            "location": "Estádio Mané Garrincha, Brasília - DF",
+            "city": "Brasília",
             "date": today.isoformat(),
-            "time": "18:00",
-            "attendees": 1240,
-            "image": "https://images.unsplash.com/photo-1768054478994-16c5bd10be08?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwzfHxtdXNpYyUyMGZlc3RpdmFsJTIwY3Jvd2QlMjBuaWdodHxlbnwwfHx8fDE3NzczNDQwOTZ8MA&ixlib=rb-4.1.0&q=85",
-            "category": "Festival",
+            "time": "19:30",
+            "attendees": 23,
+            "image": concert_img,
+            "category": "Show",
+            "popularity": "popular",
+            "attendee_avatars": avatar_pool,
         },
         {
             "id": "evt-002",
-            "name": "Rock in Rio",
-            "location": "Cidade do Rock - RJ",
-            "city": "Rio de Janeiro",
+            "name": "Casamento Lago Sul",
+            "location": "Espaço Villa Rizza, Lago Sul - Brasília, DF",
+            "city": "Brasília",
             "date": today.isoformat(),
-            "time": "16:00",
-            "attendees": 4820,
-            "image": "https://images.unsplash.com/photo-1760421124157-3ee024d3bf00?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwyfHxtdXNpYyUyMGZlc3RpdmFsJTIwY3Jvd2QlMjBuaWdodHxlbnwwfHx8fDE3NzczNDQwOTZ8MA&ixlib=rb-4.1.0&q=85",
-            "category": "Festival",
+            "time": "17:00",
+            "attendees": 12,
+            "image": wedding_img,
+            "category": "Casamento",
+            "popularity": "medio",
+            "attendee_avatars": avatar_pool,
         },
         {
             "id": "evt-003",
-            "name": "Lollapalooza Brasil",
-            "location": "Autódromo Interlagos - SP",
-            "city": "São Paulo",
+            "name": "Festa Corporativa",
+            "location": "Centro de Convenções Ulysses, Brasília - DF",
+            "city": "Brasília",
             "date": (today + timedelta(days=1)).isoformat(),
-            "time": "14:00",
-            "attendees": 3210,
-            "image": "https://images.unsplash.com/photo-1768054478994-16c5bd10be08?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwzfHxtdXNpYyUyMGZlc3RpdmFsJTIwY3Jvd2QlMjBuaWdodHxlbnwwfHx8fDE3NzczNDQwOTZ8MA&ixlib=rb-4.1.0&q=85",
-            "category": "Festival",
+            "time": "20:00",
+            "attendees": 15,
+            "image": corporate_img,
+            "category": "Corporativo",
+            "popularity": "medio",
+            "attendee_avatars": avatar_pool,
         },
         {
             "id": "evt-004",
-            "name": "Tomorrowland Brasil",
-            "location": "Parque Maeda - Itu/SP",
-            "city": "Itu",
-            "date": (today + timedelta(days=4)).isoformat(),
-            "time": "20:00",
-            "attendees": 2540,
-            "image": "https://images.unsplash.com/photo-1760421124157-3ee024d3bf00?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwyfHxtdXNpYyUyMGZlc3RpdmFsJTIwY3Jvd2QlMjBuaWdodHxlbnwwfHx8fDE3NzczNDQwOTZ8MA&ixlib=rb-4.1.0&q=85",
-            "category": "Eletrônica",
+            "name": "After Party Brasília",
+            "location": "Clube Azzure, Asa Norte, Brasília - DF",
+            "city": "Brasília",
+            "date": (today + timedelta(days=2)).isoformat(),
+            "time": "23:00",
+            "attendees": 8,
+            "image": club_img,
+            "category": "Balada",
+            "popularity": "modesto",
+            "attendee_avatars": avatar_pool,
         },
         {
             "id": "evt-005",
-            "name": "Festa Junina Corporativa",
-            "location": "Espaço das Américas - SP",
-            "city": "São Paulo",
-            "date": (today + timedelta(days=7)).isoformat(),
-            "time": "19:00",
-            "attendees": 480,
-            "image": "https://images.unsplash.com/photo-1768054478994-16c5bd10be08?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwzfHxtdXNpYyUyMGZlc3RpdmFsJTIwY3Jvd2QlMjBuaWdodHxlbnwwfHx8fDE3NzczNDQwOTZ8MA&ixlib=rb-4.1.0&q=85",
-            "category": "Corporativo",
+            "name": "Festival Universo Paralello",
+            "location": "Pratigi, BA",
+            "city": "Pratigi",
+            "date": (today + timedelta(days=5)).isoformat(),
+            "time": "18:00",
+            "attendees": 1240,
+            "image": crowd_img,
+            "category": "Festival",
+            "popularity": "popular",
+            "attendee_avatars": avatar_pool,
         },
     ]
     await db.events.insert_many([dict(e) for e in events_data])
@@ -346,15 +379,15 @@ async def seed_db():
             "event_id": "evt-001",
             "user_id": "u-mario",
             "user_name": "Mário Costa",
-            "user_photo": "https://images.unsplash.com/photo-1592234789031-94bf65f630ed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHw0fHxwb3J0cmFpdCUyMHNtaWxpbmclMjBwZXJzb258ZW58MHx8fHwxNzc3MzQ0MDk2fDA&ixlib=rb-4.1.0&q=85",
+            "user_photo": avatar_pool[0],
             "user_rating": 4.9,
             "type": "driver",
-            "location": "Salvador - Centro",
-            "time": "13:00",
+            "location": "Asa Sul - Brasília",
+            "time": "18:00",
             "seats": 3,
-            "price": 80.0,
+            "price": 25.0,
             "ride_type": "round_trip",
-            "notes": "Saída às 13h pela BR-101. Levo equipamento se couber.",
+            "notes": "Saída da Asa Sul pela 202. Levo equipamento leve.",
             "flexible_pickup": False,
             "created_at": datetime.now(timezone.utc).isoformat(),
             "confirmed": False,
@@ -364,11 +397,11 @@ async def seed_db():
             "event_id": "evt-001",
             "user_id": "u-julia",
             "user_name": "Júlia Mendes",
-            "user_photo": "https://images.unsplash.com/photo-1672462478040-a5920e2c23d8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwxfHxwb3J0cmFpdCUyMHNtaWxpbmclMjBwZXJzb258ZW58MHx8fHwxNzc3MzQ0MDk2fDA&ixlib=rb-4.1.0&q=85",
+            "user_photo": avatar_pool[1],
             "user_rating": 5.0,
             "type": "passenger",
-            "location": "Itabuna - BA",
-            "time": "12:00",
+            "location": "Taguatinga - DF",
+            "time": "18:30",
             "seats": None,
             "price": None,
             "ride_type": "one_way",
@@ -382,15 +415,15 @@ async def seed_db():
             "event_id": "evt-002",
             "user_id": "u-rafa",
             "user_name": "Rafael Lima",
-            "user_photo": "https://images.unsplash.com/photo-1592234789031-94bf65f630ed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHw0fHxwb3J0cmFpdCUyMHNtaWxpbmclMjBwZXJzb258ZW58MHx8fHwxNzc3MzQ0MDk2fDA&ixlib=rb-4.1.0&q=85",
+            "user_photo": avatar_pool[2],
             "user_rating": 4.7,
             "type": "driver",
-            "location": "Copacabana - RJ",
-            "time": "14:30",
+            "location": "Lago Norte - DF",
+            "time": "16:00",
             "seats": 2,
-            "price": 45.0,
+            "price": 20.0,
             "ride_type": "one_way",
-            "notes": "Tenho porta-malas grande para equipamento.",
+            "notes": "Carro SUV, ar-condicionado.",
             "flexible_pickup": False,
             "created_at": datetime.now(timezone.utc).isoformat(),
             "confirmed": False,
@@ -400,40 +433,44 @@ async def seed_db():
             "event_id": "evt-003",
             "user_id": "u-bia",
             "user_name": "Beatriz Souza",
-            "user_photo": "https://images.unsplash.com/photo-1672462478040-a5920e2c23d8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwxfHxwb3J0cmFpdCUyMHNtaWxpbmclMjBwZXJzb258ZW58MHx8fHwxNzc3MzQ0MDk2fDA&ixlib=rb-4.1.0&q=85",
+            "user_photo": avatar_pool[3],
             "user_rating": 4.8,
             "type": "passenger",
-            "location": "Pinheiros - SP",
-            "time": "12:30",
+            "location": "Águas Claras - DF",
+            "time": "19:00",
             "seats": None,
             "price": None,
             "ride_type": "round_trip",
-            "notes": "Trabalho como técnica de som. Ida e volta.",
+            "notes": "Trabalho como fotógrafa. Preciso ir e voltar.",
             "flexible_pickup": True,
             "created_at": datetime.now(timezone.utc).isoformat(),
             "confirmed": False,
         },
         {
             "id": "ride-005",
-            "event_id": "evt-003",
+            "event_id": "evt-004",
             "user_id": "u-leo",
             "user_name": "Léo Andrade",
-            "user_photo": "https://images.unsplash.com/photo-1592234789031-94bf65f630ed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHw0fHxwb3J0cmFpdCUyMHNtaWxpbmclMjBwZXJzb258ZW58MHx8fHwxNzc3MzQ0MDk2fDA&ixlib=rb-4.1.0&q=85",
+            "user_photo": avatar_pool[0],
             "user_rating": 4.95,
             "type": "driver",
-            "location": "Vila Madalena - SP",
-            "time": "12:00",
+            "location": "Asa Norte - DF",
+            "time": "22:00",
             "seats": 4,
-            "price": 35.0,
+            "price": 15.0,
             "ride_type": "round_trip",
-            "notes": "Carro grande, ar-condicionado. Saída pontual.",
+            "notes": "Volto às 5h da manhã. Combine com antecedência.",
             "flexible_pickup": True,
             "created_at": datetime.now(timezone.utc).isoformat(),
             "confirmed": False,
         },
     ]
     await db.rides.insert_many([dict(r) for r in sample_rides])
-    logging.info("Seed data inserted")
+
+    await db.meta.replace_one(
+        {"_id": "seed_info"}, {"_id": "seed_info", "version": SEED_VERSION}, upsert=True
+    )
+    logging.info("Seed data inserted (v2)")
 
 
 @app.on_event("startup")
