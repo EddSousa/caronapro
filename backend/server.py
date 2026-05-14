@@ -199,6 +199,44 @@ async def create_ride(payload: RideCreate):
     return ride
 
 
+@api_router.get("/conversations")
+async def list_conversations():
+    """Return all rides that have at least one message, with last message preview."""
+    pipeline = [
+        {"$sort": {"timestamp": 1}},
+        {
+            "$group": {
+                "_id": "$ride_id",
+                "last_text": {"$last": "$text"},
+                "last_timestamp": {"$last": "$timestamp"},
+                "last_user_name": {"$last": "$user_name"},
+                "count": {"$sum": 1},
+            }
+        },
+        {"$sort": {"last_timestamp": -1}},
+    ]
+    convs = await db.messages.aggregate(pipeline).to_list(1000)
+    result = []
+    for c in convs:
+        ride = await db.rides.find_one({"id": c["_id"]}, {"_id": 0})
+        if not ride:
+            continue
+        event = await db.events.find_one({"id": ride["event_id"]}, {"_id": 0})
+        result.append({
+            "ride_id": c["_id"],
+            "last_text": c["last_text"],
+            "last_timestamp": c["last_timestamp"],
+            "last_user_name": c["last_user_name"],
+            "message_count": c["count"],
+            "ride_user_name": ride.get("user_name"),
+            "ride_user_photo": ride.get("user_photo"),
+            "ride_type": ride.get("type"),
+            "ride_confirmed": ride.get("confirmed", False),
+            "event_name": event.get("name") if event else "",
+        })
+    return result
+
+
 @api_router.get("/chat/{ride_id}/messages", response_model=List[ChatMessage])
 async def get_messages(ride_id: str):
     cursor = db.messages.find({"ride_id": ride_id}, {"_id": 0})

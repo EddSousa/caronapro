@@ -279,10 +279,19 @@ export default function Home() {
 
       {/* Bottom tab bar */}
       <View style={styles.bottomBar}>
-        <TabItem icon="calendar" label="Eventos" active />
-        <TabItem icon="navigation" label="Caronas" />
-        <TabItem icon="message-circle" label="Mensagens" dot />
-        <TabItem icon="user" label="Perfil" />
+        <TabItem icon="calendar" label="Eventos" active onPress={() => {}} />
+        <TabItem
+          icon="navigation"
+          label="Caronas"
+          onPress={() => router.push("/")}
+        />
+        <TabItem
+          icon="message-circle"
+          label="Mensagens"
+          dot
+          onPress={() => router.push("/conversas")}
+        />
+        <TabItem icon="user" label="Perfil" onPress={() => {}} />
       </View>
     </SafeAreaView>
   );
@@ -293,16 +302,19 @@ function TabItem({
   label,
   active,
   dot,
+  onPress,
 }: {
   icon: any;
   label: string;
   active?: boolean;
   dot?: boolean;
+  onPress?: () => void;
 }) {
   return (
     <TouchableOpacity
       style={styles.tabItem}
       activeOpacity={0.7}
+      onPress={onPress}
       testID={`tab-${label.toLowerCase()}`}
     >
       <View>
