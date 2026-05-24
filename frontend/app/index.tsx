@@ -12,8 +12,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { theme, API_URL } from "../src/theme";
+import { getProfile, isProfileComplete, Profile } from "../src/profile";
 
 type Event = {
   id: string;
@@ -50,6 +51,19 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<FilterKey>("today");
   const [search, setSearch] = useState("");
+  const [profile, setProfile] = useState<Profile | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      getProfile().then((p) => {
+        setProfile(p);
+        if (!isProfileComplete(p)) {
+          // first time: prompt profile setup
+          router.replace("/perfil?first=1");
+        }
+      });
+    }, [router])
+  );
 
   const fetchEvents = useCallback(async (f: FilterKey, q: string) => {
     try {
@@ -291,7 +305,7 @@ export default function Home() {
           dot
           onPress={() => router.push("/conversas")}
         />
-        <TabItem icon="user" label="Perfil" onPress={() => {}} />
+        <TabItem icon="user" label="Perfil" onPress={() => router.push("/perfil")} />
       </View>
     </SafeAreaView>
   );
@@ -396,6 +410,7 @@ const styles = StyleSheet.create({
     borderColor: theme.bg,
   },
   bellBadgeText: { color: "#042F21", fontSize: 10, fontWeight: "800" },
+  avatarImg: { width: "100%", height: "100%", borderRadius: 22 },
   searchWrapRow: { flexDirection: "row", gap: 10, marginBottom: 14 },
   searchBox: {
     flex: 1,

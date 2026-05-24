@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { theme, API_URL } from "../../../src/theme";
+import { getProfile, isProfileComplete, Profile } from "../../../src/profile";
 
 export default function CreateRide() {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function CreateRide() {
   const accent = isDriver ? theme.driver : theme.passenger;
   const accentDark = isDriver ? "#062E22" : "#0B1E3F";
 
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [location, setLocation] = useState("");
   const [time, setTime] = useState("");
   const [seats, setSeats] = useState("");
@@ -35,7 +37,13 @@ export default function CreateRide() {
   const [flexible, setFlexible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    getProfile().then(setProfile);
+  }, []);
+
   const validate = () => {
+    if (!profile || !isProfileComplete(profile))
+      return "Configure seu perfil antes de publicar.";
     if (!location.trim()) return "Informe o local de partida.";
     if (!time.trim()) return "Informe o horário.";
     if (isDriver) {
@@ -50,7 +58,14 @@ export default function CreateRide() {
   const submit = async () => {
     const err = validate();
     if (err) {
-      Alert.alert("Atenção", err);
+      const needsProfile = !profile || !isProfileComplete(profile);
+      const buttons: any = needsProfile
+        ? [
+            { text: "Cancelar", style: "cancel" },
+            { text: "Ir ao perfil", onPress: () => router.push("/perfil") },
+          ]
+        : [{ text: "OK" }];
+      Alert.alert("Atenção", err, buttons);
       return;
     }
     setSubmitting(true);
@@ -63,6 +78,10 @@ export default function CreateRide() {
         ride_type: rideType,
         notes: notes.trim(),
         flexible_pickup: flexible,
+        user_id: profile!.id,
+        user_name: profile!.name,
+        user_photo: profile!.photo,
+        user_phone: profile!.phone,
       };
       if (isDriver) {
         payload.seats = Number(seats);

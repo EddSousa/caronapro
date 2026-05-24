@@ -11,11 +11,13 @@ import {
   Image,
   ActivityIndicator,
   Alert,
+  Linking,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { theme, API_URL, WS_URL } from "../../src/theme";
+import { getProfile, Profile } from "../../src/profile";
 
 type Msg = {
   id: string;
@@ -32,6 +34,7 @@ type Ride = {
   user_name: string;
   user_photo: string;
   user_rating: number;
+  user_phone?: string;
   type: "driver" | "passenger";
   location: string;
   time: string;
@@ -41,12 +44,10 @@ type Ride = {
   confirmed: boolean;
 };
 
-const ME_ID = "demo-user-001";
-const ME_NAME = "Você";
-
 export default function ChatScreen() {
   const { rideId } = useLocalSearchParams<{ rideId: string }>();
   const router = useRouter();
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [ride, setRide] = useState<Ride | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [text, setText] = useState("");
@@ -111,14 +112,33 @@ export default function ChatScreen() {
   const sendMessage = () => {
     const t = text.trim();
     if (!t) return;
+    if (!profile || !profile.name) {
+      Alert.alert("Perfil necessário", "Configure seu nome no perfil para enviar mensagens.", [
+        { text: "Cancelar", style: "cancel" },
+        { text: "Ir ao perfil", onPress: () => router.push("/perfil") },
+      ]);
+      return;
+    }
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(
-        JSON.stringify({ user_id: ME_ID, user_name: ME_NAME, text: t })
+        JSON.stringify({ user_id: profile.id, user_name: profile.name, text: t })
       );
       setText("");
     } else {
       Alert.alert("Sem conexão", "Tentando reconectar ao chat...");
     }
+  };
+
+  const openWhatsApp = () => {
+    if (!ride?.user_phone) return;
+    const digits = ride.user_phone.replace(/\D/g, "");
+    const phone = digits.startsWith("55") ? digits : `55${digits}`;
+    const msg = encodeURIComponent(
+      `Oi ${ride.user_name}! Vi sua carona no CaronaPro para ${ride.location} às ${ride.time}.`
+    );
+    Linking.openURL(`https://wa.me/${phone}?text=${msg}`).catch(() =>
+      Alert.alert("Erro", "Não foi possível abrir o WhatsApp.")
+    );
   };
 
   const confirmRide = async () => {
@@ -197,6 +217,15 @@ export default function ChatScreen() {
               color={accent}
             />
           </View>
+          {!!ride.user_phone && (
+            <TouchableOpacity
+              style={styles.waBtn}
+              onPress={openWhatsApp}
+              testID="whatsapp-btn"
+            >
+              <Feather name="phone" size={14} color="#042F21" />
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Ride summary */}
@@ -242,7 +271,7 @@ export default function ChatScreen() {
                 </View>
               );
             }
-            const mine = item.user_id === ME_ID;
+            const mine = profile && item.user_id === profile.id;
             return (
               <View
                 style={[

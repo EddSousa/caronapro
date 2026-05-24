@@ -54,6 +54,10 @@ class RideCreate(BaseModel):
     ride_type: str = "one_way"  # "one_way" or "round_trip"
     notes: Optional[str] = ""
     flexible_pickup: Optional[bool] = False
+    user_id: Optional[str] = None
+    user_name: Optional[str] = None
+    user_photo: Optional[str] = None
+    user_phone: Optional[str] = None
 
 
 class Ride(BaseModel):
@@ -63,6 +67,7 @@ class Ride(BaseModel):
     user_name: str
     user_photo: str
     user_rating: float
+    user_phone: Optional[str] = ""
     type: str  # driver | passenger
     location: str
     time: str
@@ -181,10 +186,11 @@ async def create_ride(payload: RideCreate):
     ride = Ride(
         id=str(uuid.uuid4()),
         event_id=payload.event_id,
-        user_id=DEMO_USER["id"],
-        user_name=DEMO_USER["name"],
-        user_photo=DEMO_USER["photo"],
+        user_id=payload.user_id or DEMO_USER["id"],
+        user_name=(payload.user_name or DEMO_USER["name"]).strip() or DEMO_USER["name"],
+        user_photo=payload.user_photo or DEMO_USER["photo"],
         user_rating=DEMO_USER["rating"],
+        user_phone=(payload.user_phone or "").strip(),
         type=payload.type,
         location=payload.location,
         time=payload.time,
